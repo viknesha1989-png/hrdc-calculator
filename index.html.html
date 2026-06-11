@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HRDC Grant Deadline Calculator – Mydin Retail Academy</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F6F2;
+    --surface: #FFFFFF;
+    --surface2: #F0EEE9;
+    --border: #E2DED6;
+    --text: #1A1916;
+    --muted: #6B6860;
+    --hint: #9B9890;
+    --amber: #C97B1A;
+    --amber-bg: #FEF3DC;
+    --amber-border: #F5C96A;
+    --red: #B93535;
+    --red-bg: #FDECEC;
+    --red-border: #F0A0A0;
+    --green: #2A7A4B;
+    --green-bg: #E8F5EE;
+    --green-border: #8ECFAA;
+    --blue: #1B5FA8;
+    --blue-bg: #EBF3FD;
+    --blue-border: #8DC0F0;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-mark {
+    width: 38px; height: 38px;
+    background: #1A1916;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo-mark svg { width: 20px; height: 20px; }
+
+  .header-text h1 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .header-text p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+
+  .hero {
+    margin-bottom: 28px;
+  }
+
+  .hero h2 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .hero p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .rule-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    border-radius: 99px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--amber);
+    margin-bottom: 14px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  label.field-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  input[type="date"] {
+    width: 100%;
+    max-width: 300px;
+    padding: 10px 14px;
+    font-size: 15px;
+    font-family: inherit;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+
+  input[type="date"]:focus {
+    border-color: #888;
+  }
+
+  .results { display: none; }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .metric {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+
+  .metric-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--hint);
+    margin-bottom: 6px;
+  }
+
+  .metric-value {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .metric-value.deadline { color: var(--amber); }
+  .metric-value.urgent { color: var(--red); }
+  .metric-value.ok { color: var(--green); }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  .timeline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .timeline-header span {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .timeline-header small {
+    font-size: 12px;
+    color: var(--hint);
+  }
+
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .pill {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px 9px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    min-width: 50px;
+  }
+
+  .pill .pill-top {
+    font-size: 10px;
+    color: var(--hint);
+    margin-bottom: 2px;
+  }
+
+  .pill .pill-date {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .pill.weekend .pill-top,
+  .pill.weekend .pill-date { color: var(--hint); }
+  .pill.weekend { background: var(--bg); }
+
+  .pill.holiday {
+    background: var(--red-bg);
+    border-color: var(--red-border);
+  }
+  .pill.holiday .pill-top { color: #c06060; }
+  .pill.holiday .pill-date { color: var(--red); }
+
+  .pill.deadline-day {
+    background: var(--amber-bg);
+    border-color: var(--amber-border);
+    border-width: 2px;
+  }
+  .pill.deadline-day .pill-top { color: #b07830; }
+  .pill.deadline-day .pill-date { color: var(--amber); }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 3px;
+    border: 1px solid;
+    flex-shrink: 0;
+  }
+
+  .legend-dot.wd { background: var(--surface2); border-color: var(--border); }
+  .legend-dot.we { background: var(--bg); border-color: var(--border); }
+  .legend-dot.ph { background: var(--red-bg); border-color: var(--red-border); }
+  .legend-dot.dl { background: var(--amber-bg); border-color: var(--amber-border); }
+
+  .alert {
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    display: none;
+  }
+
+  .alert.warn {
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    color: var(--amber);
+  }
+
+  .alert.danger {
+    background: var(--red-bg);
+    border: 1px solid var(--red-border);
+    color: var(--red);
+  }
+
+  .alert.good {
+    background: var(--green-bg);
+    border: 1px solid var(--green-border);
+    color: var(--green);
+  }
+
+  .notice-card {
+    background: var(--blue-bg);
+    border: 1px solid var(--blue-border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 12px;
+    color: var(--blue);
+    line-height: 1.6;
+    margin-top: 12px;
+  }
+
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--hint);
+    margin-top: 40px;
+    padding-bottom: 20px;
+  }
+
+  @media (max-width: 480px) {
+    .hero h2 { font-size: 22px; }
+    .metrics { grid-template-columns: 1fr 1fr; }
+    .card { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">
+    <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="4" width="16" height="13" rx="2" stroke="white" stroke-width="1.5"/>
+      <path d="M6 4V3M14 4V3" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M2 8h16" stroke="white" stroke-width="1.5"/>
+      <rect x="5" y="11" width="3" height="3" rx="0.5" fill="white"/>
+      <rect x="9" y="11" width="3" height="3" rx="0.5" fill="white"/>
+    </svg>
+  </div>
+  <div class="header-text">
+    <h1>Mydin Retail Academy</h1>
+    <p>HRDC Grant Deadline Calculator</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="hero">
+    <div class="rule-badge">
+      ⚡ New policy effective 15 June 2026
+    </div>
+    <h2>When do I need to<br>submit my grant?</h2>
+    <p>Pick your training date. The calculator counts back <strong>14 working days</strong> (excluding weekends and Malaysian public holidays) to find your HRD Corp grant submission deadline.</p>
+  </div>
+
+  <div class="card">
+    <label class="field-label" for="trainingDate">Training date</label>
+    <input type="date" id="trainingDate" />
+
+    <div id="alertBox" class="alert" style="margin-top:16px;"></div>
+
+    <div class="results" id="results">
+      <div class="divider"></div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="metric-label">Training on</div>
+          <div class="metric-value" id="trainingOut">—</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Submit grant by</div>
+          <div class="metric-value deadline" id="deadlineOut">—</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Days from today</div>
+          <div class="metric-value" id="daysLeft">—</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="timeline-header">
+        <span>Day-by-day breakdown</span>
+        <small>14 working days shown</small>
+      </div>
+
+      <div class="pills" id="pillContainer"></div>
+
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot dl"></div>Submission deadline</div>
+        <div class="legend-item"><div class="legend-dot wd"></div>Working day</div>
+        <div class="legend-item"><div class="legend-dot we"></div>Weekend</div>
+        <div class="legend-item"><div class="legend-dot ph"></div>Public holiday</div>
+      </div>
+
+      <div class="notice-card">
+        ℹ️ Public holidays shown are <strong>national</strong> holidays only. Selangor and other state holidays are not included — check manually if your branch falls on a state holiday.
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Mydin Mohamed Holdings Berhad &nbsp;·&nbsp; Internal use only &nbsp;·&nbsp; Based on HRD Corp Employer's Circular No. 2/2026
+  </footer>
+
+</div>
+
+<script>
+const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DAYS_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function fmt(d) {
+  return DAYS_SHORT[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS_SHORT[d.getMonth()] + ' ' + d.getFullYear();
+}
+
+function ymd(d) {
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+// National public holidays 2026 (approximate fixed dates)
+const PH_2026 = new Set([
+  '2026-01-01', // New Year
+  '2026-02-01', // Thaipusam (approx)
+  '2026-02-12', // Federal Territory Day
+  '2026-03-28', // Hari Raya Aidilfitri (approx)
+  '2026-03-29', // Hari Raya Aidilfitri Day 2
+  '2026-04-07', // Chinese New Year Day 1 (approx)
+  '2026-04-08', // Chinese New Year Day 2
+  '2026-05-01', // Labour Day
+  '2026-05-12', // Wesak Day (approx)
+  '2026-06-02', // Agong Birthday
+  '2026-06-06', // Nuzul Al-Quran (approx)
+  '2026-06-07', // Hari Raya Aidiladha (approx)
+  '2026-06-08', // Hari Raya Aidiladha Day 2
+  '2026-07-07', // Awal Muharram (approx)
+  '2026-08-25', // Hari Kebangsaan replacement (approx)
+  '2026-08-31', // Merdeka Day
+  '2026-09-16', // Malaysia Day
+  '2026-10-20', // Deepavali (approx)
+  '2026-11-09', // Birthday Agong (some states)
+  '2026-12-25'  // Christmas
+]);
+
+function isHoliday(d) {
+  return PH_2026.has(ymd(d));
+}
+
+function isWeekend(d) {
+  return d.getDay() === 0 || d.getDay() === 6;
+}
+
+function isWorkingDay(d) {
+  return !isWeekend(d) && !isHoliday(d);
+}
+
+function subtractWorkingDays(fromDate, count) {
+  let d = new Date(fromDate);
+  d.setDate(d.getDate() - 1);
+  let wdCount = 0;
+  while (wdCount < count) {
+    if (isWorkingDay(d)) wdCount++;
+    if (wdCount < count) d.setDate(d.getDate() - 1);
+  }
+  return d;
+}
+
+document.getElementById('trainingDate').addEventListener('change', function() {
+  const val = this.value;
+  const results = document.getElementById('results');
+  const alertBox = document.getElementById('alertBox');
+
+  if (!val) {
+    results.style.display = 'none';
+    alertBox.style.display = 'none';
+    return;
+  }
+
+  const p = val.split('-');
+  const training = new Date(+p[0], +p[1]-1, +p[2]);
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  if (training <= today) {
+    alertBox.className = 'alert danger';
+    alertBox.textContent = '⚠️ This date is in the past. Please select a future training date.';
+    alertBox.style.display = 'block';
+    results.style.display = 'none';
+    return;
+  }
+
+  const deadline = subtractWorkingDays(training, 14);
+  const daysToDeadline = Math.round((deadline - today) / 86400000);
+
+  document.getElementById('trainingOut').textContent = fmt(training);
+  document.getElementById('deadlineOut').textContent = fmt(deadline);
+
+  const daysLeftEl = document.getElementById('daysLeft');
+  daysLeftEl.className = 'metric-value deadline';
+
+  if (daysToDeadline < 0) {
+    daysLeftEl.textContent = 'Deadline passed';
+    daysLeftEl.className = 'metric-value urgent';
+    alertBox.className = 'alert danger';
+    alertBox.textContent = '❌ The grant submission deadline for this training has already passed. You may not be able to claim HRD Corp funding for this session.';
+    alertBox.style.display = 'block';
+  } else if (daysToDeadline === 0) {
+    daysLeftEl.textContent = 'Due today!';
+    daysLeftEl.className = 'metric-value urgent';
+    alertBox.className = 'alert warn';
+    alertBox.textContent = '⚡ The deadline is today. Submit your grant application immediately.';
+    alertBox.style.display = 'block';
+  } else if (daysToDeadline <= 3) {
+    daysLeftEl.textContent = daysToDeadline + ' day' + (daysToDeadline !== 1 ? 's' : '') + ' from today';
+    daysLeftEl.className = 'metric-value urgent';
+    alertBox.className = 'alert warn';
+    alertBox.textContent = '⚠️ Only ' + daysToDeadline + ' day' + (daysToDeadline !== 1 ? 's' : '') + ' left to submit your grant application. Act now.';
+    alertBox.style.display = 'block';
+  } else {
+    daysLeftEl.textContent = daysToDeadline + ' days from today';
+    daysLeftEl.className = 'metric-value ok';
+    alertBox.className = 'alert good';
+    alertBox.textContent = '✅ You have ' + daysToDeadline + ' days until the grant submission deadline. Plan your nomination and documentation early.';
+    alertBox.style.display = 'block';
+  }
+
+  // Build pill timeline
+  const pillContainer = document.getElementById('pillContainer');
+  pillContainer.innerHTML = '';
+
+  let d = new Date(deadline);
+  let wdCount = 0;
+
+  while (true) {
+    const isWD = isWorkingDay(d);
+    const isWE = isWeekend(d);
+    const isPH = isHoliday(d);
+    const isDeadlineDay = ymd(d) === ymd(deadline);
+
+    if (isWD) wdCount++;
+
+    const pill = document.createElement('div');
+    pill.className = 'pill';
+    if (isDeadlineDay) pill.classList.add('deadline-day');
+    else if (isPH) pill.classList.add('holiday');
+    else if (isWE) pill.classList.add('weekend');
+
+    const top = document.createElement('div');
+    top.className = 'pill-top';
+    if (isDeadlineDay) top.textContent = 'SUBMIT';
+    else if (isPH) top.textContent = 'PH';
+    else if (isWE) top.textContent = DAYS_SHORT[d.getDay()];
+    else top.textContent = 'day ' + wdCount;
+
+    const dateEl = document.createElement('div');
+    dateEl.className = 'pill-date';
+    dateEl.textContent = d.getDate() + ' ' + MONTHS_SHORT[d.getMonth()];
+
+    pill.appendChild(top);
+    pill.appendChild(dateEl);
+    pillContainer.appendChild(pill);
+
+    const next = new Date(d);
+    next.setDate(next.getDate() + 1);
+    if (next >= training) break;
+    d = next;
+  }
+
+  results.style.display = 'block';
+});
+</script>
+</body>
+</html>
